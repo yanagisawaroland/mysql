@@ -1,0 +1,48 @@
+apiVersion: pxc.percona.com/v1
+kind: PerconaXtraDBCluster
+metadata:
+  name: pxc-db
+  namespace: mysql
+spec:
+  crVersion: 1.19.0
+  secretsName: pxc-db-secrets
+  pxc:
+    size: 3
+    image: harbor.devops.local:7581/devops/percona-xtradb-cluster:8.4.7-7.1
+    imagePullPolicy: IfNotPresent
+    autoRecovery: true
+    configuration: |
+      [mysqld]
+      innodb_buffer_pool_size=128M
+      innodb_log_file_size=64M
+      max_connections=100
+      performance_schema=OFF
+    resources:
+      requests:
+        memory: 700Mi
+        cpu: 200m
+      limits:
+        memory: 650Mi
+        cpu: "1"
+    volumeSpec:
+      persistentVolumeClaim:
+        storageClassName: nfs-client
+        resources:
+          requests:
+            storage: 5Gi
+  haproxy:
+    enabled: true
+    size: 2
+    image: harbor.devops.local:7581/devops/percona-haproxy:2.8.17
+    imagePullPolicy: IfNotPresent
+    resources:
+      requests:
+        memory: 128Mi
+        cpu: 100m
+      limits:
+        memory: 256Mi
+        cpu: 500m
+  logcollector:
+    enabled: false
+  proxysql:
+    enabled: false
